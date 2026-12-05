@@ -1,7 +1,7 @@
 {
   "title": "Iyengar Family Tree",
   "defaultStartId": "p1",
-  "lastUpdated": "2026-11-25",
+  "lastUpdated": "2026-11-29",
   "people": {
     "p1": {
       "name": "Sundararaj",
@@ -17,7 +17,8 @@
       "name": "Parthasarathy",
       "fullName": "K. V. Parthasarathy",
       "gender": "m",
-      "died": "2012",
+      "born": "1945",
+      "died": "2013-08-17",
       "location": "Pune, Maharashtra"
     },
     "p11": {
@@ -120,12 +121,84 @@
     "p20": {
       "name": "Pavithra",
       "fullName": "Pavithra Hareeth",
-      "gender": "f"
+      "gender": "f",
+      "born": "1982-12-17"
     },
     "p21": {
       "name": "Ajay",
       "fullName": "Ajay Iyengar",
-      "gender": "m"
+      "gender": "m",
+      "born": "1982-04-19"
+    },
+    "p22": {
+      "name": "Deeksha",
+      "fullName": "Deeksha Srineet",
+      "gender": "f",
+      "born": "2010-07-08",
+      "birthplace": "Pune, Maharashtra",
+      "location": "Pune, Maharashtra",
+      "parents": [
+        "p18",
+        "p14"
+      ]
+    },
+    "p23": {
+      "name": "Satvika",
+      "fullName": "Satvika Iyengar",
+      "gender": "f",
+      "born": "2013-04-08",
+      "birthplace": "Pune, Maharashtra",
+      "location": "Pune, Maharashtra",
+      "parents": [
+        "p16",
+        "p21"
+      ]
+    },
+    "p24": {
+      "name": "Raghav",
+      "fullName": "Raghav Kaushik",
+      "gender": "m",
+      "born": "2013-11-28",
+      "birthplace": "Bangalore, Karnataka",
+      "location": "Bangalore, Karnataka",
+      "parents": [
+        "p19",
+        "p13"
+      ]
+    },
+    "p25": {
+      "name": "Ananya",
+      "fullName": "Ananya Hareeth",
+      "gender": "f",
+      "born": "2014-01-02",
+      "birthplace": "Pune, Maharashtra",
+      "location": "Pune, Maharashtra",
+      "parents": [
+        "p20",
+        "p15"
+      ]
+    },
+    "p26": {
+      "name": "Aatreya",
+      "fullName": "Aatreya Iyengar",
+      "born": "2017-05-27",
+      "birthplace": "Pune, Maharashtra",
+      "location": "Pune, Maharashtra",
+      "parents": [
+        "p16",
+        "p21"
+      ]
+    },
+    "p27": {
+      "name": "Aprameya",
+      "fullName": "Aprameya Hareeth",
+      "born": "2021-01-31",
+      "birthplace": "Pune, Maharashtra",
+      "location": "Pune, Maharashtra",
+      "parents": [
+        "p20",
+        "p15"
+      ]
     },
     "p3": {
       "name": "Geeta",
