@@ -923,6 +923,24 @@ EDITOR_HTML = r"""<!doctype html>
             el('label', { textContent: 'Parent 2' }),
             buildPersonSelect(parents[1] || '', new Set([pid, parents[0]].filter(Boolean)), '— None —', (v) => setParentAt(1, v)),
           ]),
+          // Half-width under Parent 1. The full-width Photo field that follows starts its own row,
+          // so the cell to the right stays empty.
+          el('div', { className: 'field' }, [
+            el('label', { textContent: 'Birth order among siblings' }),
+            el('input', {
+              className: 'input',
+              type: 'number',
+              min: '1',
+              step: '1',
+              value: p.birthOrder || '',
+              placeholder: 'e.g. 2 for the second child',
+              oninput: (e) => {
+                const n = Number.parseInt(e.target.value, 10);
+                setField('birthOrder', Number.isInteger(n) && n > 0 ? n : '');
+              },
+            }),
+            el('div', { className: 'hint', textContent: 'Use when birth dates are unknown. Number all siblings or none.' }),
+          ]),
           el('div', { className: 'field full' }, [
             el('label', { textContent: 'Portrait photo (stored in photos/)' }),
             el('div', { className: 'photo-box' }, [

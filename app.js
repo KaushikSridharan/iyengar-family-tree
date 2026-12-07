@@ -13,7 +13,7 @@ import {
   getDerivedFamily,
   getDescendantLevels,
   searchPeople,
-  sortByBirthThenName,
+  sortSiblings,
 } from './lib/graph.js';
 import { findShortestConnections, getRelationshipToViewer } from './lib/relationships.js';
 
@@ -825,7 +825,7 @@ function renderFocusCanvas(family, viewport) {
   }
   const focusUnitWrap = el('div', { className: 'focus-unit' }, [focusUnit, pages.length > 1 ? createSpousePager(pages.length) : null]);
 
-  const generation = [...family.siblings, focus].sort(sortByBirthThenName);
+  const generation = sortSiblings([...family.siblings, focus]);
   const focusIndex = generation.indexOf(focus);
   const siblingNode = (person) => {
     const node = createPersonNode({ person, compact: true, eagerPhoto: true });

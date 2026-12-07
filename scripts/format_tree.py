@@ -9,6 +9,7 @@ PERSON_KEY_ORDER = [
     "gender",
     "born",
     "died",
+    "birthOrder",
     "birthplace",
     "location",
     "parents",

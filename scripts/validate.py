@@ -30,6 +30,58 @@ def parse_tree_date(value):
     return (year, month, day)
 
 
+def check_birth_order(people, label):
+    """Returns warnings about "birthOrder" within each family.
+
+    A family is the set of children sharing exactly the same recorded parents. Once any child in a
+    family has a birthOrder, the app lists those children first, so the rest should have one too.
+    Duplicate numbers, and numbers that contradict known birth years, are also reported.
+    """
+    warnings = []
+    families = {}
+    for pid, person in people.items():
+        if not isinstance(person, dict) or not isinstance(person.get("parents"), list) or not person["parents"]:
+            continue
+        key = tuple(sorted(p for p in person["parents"] if isinstance(p, str)))
+        families.setdefault(key, []).append(pid)
+
+    def valid_order(pid):
+        value = people[pid].get("birthOrder")
+        return value if isinstance(value, int) and not isinstance(value, bool) and value >= 1 else None
+
+    for parent_ids, children in families.items():
+        ordered = [c for c in children if valid_order(c) is not None]
+        if not ordered:
+            continue
+        family = " & ".join(label(p) for p in parent_ids)
+
+        missing = [c for c in children if valid_order(c) is None]
+        if missing:
+            warnings.append(
+                f"Children of {family}: {', '.join(label(c) for c in missing)} have no birthOrder while their "
+                "siblings do; they will be listed after the numbered siblings."
+            )
+
+        by_number = {}
+        for c in ordered:
+            by_number.setdefault(valid_order(c), []).append(c)
+        for number, same in sorted(by_number.items()):
+            if len(same) > 1:
+                warnings.append(f"Children of {family}: {', '.join(label(c) for c in same)} share birthOrder {number}.")
+
+        # Numbered siblings whose known birth years run the other way.
+        dated = [(valid_order(c), parse_tree_date(people[c].get("born")), c) for c in ordered]
+        dated = [(n, d[0], c) for n, d, c in dated if d]
+        for i, (n_a, year_a, a) in enumerate(dated):
+            for n_b, year_b, b in dated[i + 1:]:
+                if (n_a < n_b and year_a > year_b) or (n_a > n_b and year_a < year_b):
+                    warnings.append(
+                        f"Children of {family}: birthOrder puts {label(a)} ({n_a}) and {label(b)} ({n_b}) in the "
+                        f"opposite order to their birth years ({year_a}, {year_b})."
+                    )
+    return warnings
+
+
 def validate_tree(tree, photos_dir="photos", check_photos=True):
     errors = []
     warnings = []
@@ -80,6 +132,12 @@ def validate_tree(tree, photos_dir="photos", check_photos=True):
         if born and died and parse_tree_date(born) and parse_tree_date(died) and died < born:
             errors.append(f'Person {label(pid)} has "died" ({died}) before "born" ({born}).')
 
+        birth_order = person.get("birthOrder")
+        if birth_order is not None and (
+            isinstance(birth_order, bool) or not isinstance(birth_order, int) or birth_order < 1
+        ):
+            errors.append(f'Person {label(pid)} has invalid "birthOrder" {birth_order!r}: must be a whole number from 1.')
+
         parents = person.get("parents")
         if parents is not None:
             if not isinstance(parents, list):
@@ -124,6 +182,8 @@ def validate_tree(tree, photos_dir="photos", check_photos=True):
                     errors.append(f'Person {label(pid)} references missing photo "photos/{photo}".')
                 if thumb_name != photo and not os.path.isfile(thumb_path):
                     warnings.append(f'Person {label(pid)} is missing 96px thumbnail "photos/{thumb_name}".')
+
+    warnings.extend(check_birth_order(people, label))
 
     # Cycle detection
     visit_state = {}
