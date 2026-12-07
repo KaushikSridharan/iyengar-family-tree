@@ -1,7 +1,7 @@
 {
   "title": "Iyengar Family Tree",
   "defaultStartId": "p1",
-  "lastUpdated": "2026-11-29",
+  "lastUpdated": "2026-12-07",
   "people": {
     "p1": {
       "name": "Sundararaj",
@@ -9,8 +9,13 @@
       "gender": "m",
       "born": "1918-12-14",
       "died": "2014-08-20",
+      "birthOrder": 8,
       "birthplace": "Bellur, Karnataka",
       "location": "Pune, Maharashtra",
+      "parents": [
+        "p29",
+        "p28"
+      ],
       "photo": "p1-b-k-s-iyengar.webp"
     },
     "p10": {
@@ -200,6 +205,15 @@
         "p15"
       ]
     },
+    "p28": {
+      "name": "Krishnamachar",
+      "fullName": "Krishnamachar Iyengar",
+      "gender": "m"
+    },
+    "p29": {
+      "name": "Sheshamma",
+      "gender": "f"
+    },
     "p3": {
       "name": "Geeta",
       "fullName": "Geeta S. Iyengar",
@@ -213,6 +227,88 @@
         "p1"
       ],
       "photo": "p3-geeta-s-iyengar.webp"
+    },
+    "p30": {
+      "name": "Doraiswamy",
+      "fullName": "B. K. Doraiswamy Iyengar",
+      "gender": "m",
+      "died": "1987-03-19",
+      "birthOrder": 1,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p31": {
+      "name": "Rajagopal",
+      "fullName": "Raj Iyengar",
+      "died": "1978-08-15",
+      "birthOrder": 2,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p32": {
+      "name": "Vedantachar",
+      "fullName": "Vedantachar Iyengar",
+      "birthOrder": 3,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p33": {
+      "name": "Seethamma",
+      "birthOrder": 4,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p34": {
+      "name": "Rukamma",
+      "fullName": "Rukmini",
+      "birthOrder": 5,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p35": {
+      "name": "Namagiri",
+      "birthOrder": 6,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p36": {
+      "name": "Ramaswamy",
+      "fullName": "B. K. Ramaswamy Iyengar",
+      "birthOrder": 7,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p37": {
+      "name": "Cheluvarajan",
+      "fullName": "B. K. Cheluvarajan Iyengar",
+      "died": "2006-08-01",
+      "birthOrder": 9,
+      "parents": [
+        "p29",
+        "p28"
+      ]
+    },
+    "p38": {
+      "name": "Jayalakshmi",
+      "birthOrder": 10,
+      "parents": [
+        "p29",
+        "p28"
+      ]
     },
     "p4": {
       "name": "Vanita",
@@ -344,6 +440,12 @@
         "p16"
       ],
       "married": "2010-04-17"
+    },
+    {
+      "partners": [
+        "p29",
+        "p28"
+      ]
     }
   ]
 }
