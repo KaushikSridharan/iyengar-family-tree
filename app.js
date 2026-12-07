@@ -12,6 +12,7 @@ import {
   getAncestorLevels,
   getDerivedFamily,
   getDescendantLevels,
+  orderCouple,
   searchPeople,
   sortSiblings,
 } from './lib/graph.js';
@@ -440,72 +441,17 @@ function findUnion(aId, bId) {
   return (state.graph.unionsByPerson.get(aId) || []).find((u) => u.partners.includes(bId)) || null;
 }
 
-// Marker drawn between two partners: an infinity symbol, plus the marriage and end years unless
-// `stacked` (name-only cards have no room for years). Ended unions are faded.
-function createUnionMarker(union, stacked = false) {
+// Marriage link drawn between two partner cards: a short horizontal line with an infinity symbol on
+// it and the marriage year underneath. `small` drops the year (name-only cards). Ended unions are faded.
+function createMarriageLink(union, small = false) {
   const ended = Boolean(union && (union.ended || union.status === 'ended' || union.status === 'divorced'));
   const married = extractYear(union?.married);
   const endedYear = extractYear(union?.ended);
-  return el('div', { className: `union-marker${ended ? ' is-ended' : ''}${stacked ? ' is-stacked' : ''}`, 'aria-hidden': 'true' }, [
+  const yearText = married ? (endedYear ? `${married}–${endedYear}` : married) : '';
+  return el('div', { className: `marriage-link${ended ? ' is-ended' : ''}${small ? ' is-small' : ''}`, 'aria-hidden': 'true' }, [
     el('span', { className: 'union-symbol', textContent: '∞' }),
-    !stacked && married ? el('span', { textContent: married }) : null,
-    !stacked && endedYear ? el('span', { textContent: endedYear }) : null,
+    !small && yearText ? el('span', { className: 'marriage-year tabular-nums', textContent: yearText }) : null,
   ]);
-}
-
-// Couple card: two tappable halves joined by a union marker. With `focusLeft`, the left half is the
-// focused person (tapping it opens details) and the right half is their spouse (tapping refocuses).
-// Returns the card and both halves so family lines can land on the correct partner.
-function createCoupleCard({ left, right, union, focusLeft = false, compact = false, eagerPhoto = false }) {
-  const whoId = getValidWhoAmI();
-  const married = extractYear(union?.married);
-
-  const makeHalf = (person, isFocus) => {
-    const years = formatYearsShort(person);
-    // A spouse of the focused person with recorded parents gets a branch icon: their own family is one tap away.
-    const showParentsHint = focusLeft && !isFocus && person.parents?.length > 0;
-    return el(
-      'button',
-      {
-        type: 'button',
-        className: `couple-half${isFocus ? ' is-focused' : ''}`,
-        'aria-current': isFocus ? 'page' : null,
-        'aria-label': `${person.name}${years ? `, ${years}` : ''}${isFocus ? ', currently focused' : ''}`,
-        onclick: () => (isFocus ? openDetailsForFocused() : navigateFocus(person.id)),
-      },
-      [
-        createAvatar(person, 'sm', 'thumb', eagerPhoto || isFocus),
-        el('div', { className: 'person-card-text' }, [
-          el('div', { className: 'person-name-row' }, [
-            el('span', { className: 'person-name', textContent: person.name }),
-            person.id === whoId ? el('span', { className: 'self-tag', textContent: '(You)' }) : null,
-            showParentsHint
-              ? el('span', { className: 'spouse-parents-icon', title: UI_STRINGS.spouseParentsHint }, [svgIcon(ICONS.branch, 12)])
-              : null,
-          ]),
-          years ? el('div', { className: 'person-meta tabular-nums', textContent: years }) : null,
-        ]),
-      ]
-    );
-  };
-
-  const leftHalf = makeHalf(left, focusLeft);
-  const rightHalf = makeHalf(right, false);
-  const card = el(
-    'div',
-    {
-      className: `couple-card${focusLeft ? ' is-focused' : ''}${compact ? ' is-compact' : ''}`,
-      role: 'group',
-      'aria-label': `${left.name} and ${right.name}${married ? `, married ${married}` : ''}`,
-    },
-    [
-      leftHalf,
-      createUnionMarker(union),
-      rightHalf,
-      focusLeft ? el('span', { className: 'focus-info-badge', 'aria-hidden': 'true' }, [svgIcon(ICONS.info, 13)]) : null,
-    ]
-  );
-  return { card, leftHalf, rightHalf };
 }
 
 // Name-only card for generations far from the focus. Dates move to the tooltip.
@@ -522,69 +468,108 @@ function createNameCard(person) {
   });
 }
 
-// Name-only couple card for distant generations: both names stacked around the union symbol.
-function createNameCoupleCard(left, right, union) {
-  const nameButton = (person) => {
-    const years = formatYearsShort(person);
-    const label = years ? `${person.name}, ${years}` : person.name;
-    return el('button', {
-      type: 'button',
-      className: 'name-couple-name',
-      title: label,
-      'aria-label': label,
-      textContent: person.name,
-      onclick: () => navigateFocus(person.id),
-    });
-  };
-  return el('div', { className: 'name-couple', role: 'group', 'aria-label': `${left.name} and ${right.name}` }, [
-    nameButton(left),
-    createUnionMarker(union, true),
-    nameButton(right),
+// One ancestor couple (or single parent) as separate cards joined by a marriage link, in the fixed
+// couple order. Returns the row item, the element the line to their child starts from, and the card
+// for each person (where the line from that person's own parents lands).
+function createAncestorUnit(people, { nameOnly, compact, eagerPhoto }) {
+  const makeCard = (person) =>
+    nameOnly ? createNameCard(person) : createPersonNode({ person, compact, eagerPhoto });
+  if (people.length < 2) {
+    const node = makeCard(people[0]);
+    return { node, origin: node, cards: new Map([[people[0].id, node]]) };
+  }
+  const [left, right] = orderCouple(people[0], people[1]);
+  const leftCard = makeCard(left);
+  const rightCard = makeCard(right);
+  const link = createMarriageLink(findUnion(left.id, right.id), nameOnly);
+  const node = el('div', { className: 'couple-pair', role: 'group', 'aria-label': `${left.name} and ${right.name}` }, [
+    leftCard,
+    link,
+    rightCard,
+  ]);
+  return { node, origin: link, cards: new Map([[left.id, leftCard], [right.id, rightCard]]) };
+}
+
+// Caption under the spouse's card naming the spouse's own parents ("Child of A ∞ B"). Each name is
+// tappable. Returns null when the spouse has no recorded parents.
+function createInLawCaption(spouse) {
+  const parents = (spouse.parents || []).map((id) => state.graph.peopleById.get(id)).filter(Boolean);
+  if (parents.length === 0) return null;
+  const ordered = parents.length === 2 ? orderCouple(parents[0], parents[1]) : parents;
+  return el('div', { className: 'inlaw-caption', title: `${UI_STRINGS.childOf} ${ordered.map((p) => p.name).join(' ∞ ')}` }, [
+    `${UI_STRINGS.childOf} `,
+    ...ordered.flatMap((p, i) => [
+      i > 0 ? ' ∞ ' : null,
+      el('button', { type: 'button', textContent: p.name, onclick: () => navigateFocus(p.id) }),
+    ]),
   ]);
 }
 
-// Horizontal row holding one generation. It never wraps: when it overflows it scrolls sideways,
-// with edge buttons on devices that have a pointer. `onScroll` lets family lines follow the scroll.
-function createGenerationStrip(children, onScroll, extraClass = '') {
+// Horizontal row holding one generation. It never wraps: when it overflows it scrolls sideways.
+// `onScroll` lets family lines follow the scroll. With `countItems`, tappable counters at the edges
+// show how many of those items are scrolled out of view, and a tap centres the nearest hidden one.
+// Without it, devices with a pointer get ‹ › scroll buttons on overflow.
+function createGenerationStrip(children, onScroll, { extraClass = '', countItems = null } = {}) {
   const strip = el('div', { className: `gen-strip ${extraClass}`.trim() }, children);
-  const step = (dir) => strip.scrollBy({ left: dir * strip.clientWidth * 0.7, behavior: 'smooth' });
-  const leftBtn = el('button', {
-    type: 'button',
-    className: 'gen-strip-arrow is-left',
-    'aria-label': UI_STRINGS.scrollLeft,
-    hidden: true,
-    onclick: () => step(-1),
-  }, [svgIcon('m15 18-6-6 6-6', 16)]);
-  const rightBtn = el('button', {
-    type: 'button',
-    className: 'gen-strip-arrow is-right',
-    'aria-label': UI_STRINGS.scrollRight,
-    hidden: true,
-    onclick: () => step(1),
-  }, [svgIcon('m9 18 6-6-6-6', 16)]);
+  let leftBtn;
+  let rightBtn;
+  let update;
 
-  const updateArrows = () => {
-    leftBtn.hidden = strip.scrollLeft <= 2;
-    rightBtn.hidden = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
-  };
+  if (countItems) {
+    // Items lying fully beyond the given edge (16px allowance for the fade at the edges).
+    const hiddenOn = (side) => {
+      const sr = strip.getBoundingClientRect();
+      return countItems.filter((item) => {
+        const r = item.getBoundingClientRect();
+        return side === 'left' ? r.right <= sr.left + 16 : r.left >= sr.right - 16;
+      });
+    };
+    const reveal = (side) => {
+      const hidden = hiddenOn(side);
+      const next = side === 'left' ? hidden[hidden.length - 1] : hidden[0];
+      if (next) centerStrip(strip, next, true);
+    };
+    leftBtn = el('button', { type: 'button', className: 'edge-count is-left', 'aria-label': UI_STRINGS.showOlderSiblings, hidden: true, onclick: () => reveal('left') });
+    rightBtn = el('button', { type: 'button', className: 'edge-count is-right', 'aria-label': UI_STRINGS.showYoungerSiblings, hidden: true, onclick: () => reveal('right') });
+    update = () => {
+      const l = hiddenOn('left').length;
+      const r = hiddenOn('right').length;
+      leftBtn.textContent = `‹ ${l}`;
+      rightBtn.textContent = `${r} ›`;
+      leftBtn.hidden = l === 0;
+      rightBtn.hidden = r === 0;
+    };
+  } else {
+    const step = (dir) => strip.scrollBy({ left: dir * strip.clientWidth * 0.7, behavior: 'smooth' });
+    leftBtn = el('button', { type: 'button', className: 'gen-strip-arrow is-left', 'aria-label': UI_STRINGS.scrollLeft, hidden: true, onclick: () => step(-1) }, [svgIcon('m15 18-6-6 6-6', 16)]);
+    rightBtn = el('button', { type: 'button', className: 'gen-strip-arrow is-right', 'aria-label': UI_STRINGS.scrollRight, hidden: true, onclick: () => step(1) }, [svgIcon('m9 18 6-6-6-6', 16)]);
+    update = () => {
+      leftBtn.hidden = strip.scrollLeft <= 2;
+      rightBtn.hidden = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+    };
+  }
+
   strip.addEventListener('scroll', () => {
-    updateArrows();
+    update();
     onScroll();
   }, { passive: true });
 
-  return { wrap: el('div', { className: 'gen-strip-wrap' }, [strip, leftBtn, rightBtn]), strip, updateArrows };
+  return { wrap: el('div', { className: 'gen-strip-wrap' }, [strip, leftBtn, rightBtn]), strip, update };
 }
 
 // Scrolls a strip so `target` is centred, or centres the whole row when there is no target.
-function centerStrip(strip, target) {
-  strip.scrollLeft = target
+function centerStrip(strip, target, smooth = false) {
+  const left = target
     ? target.offsetLeft - (strip.clientWidth - target.offsetWidth) / 2
     : (strip.scrollWidth - strip.clientWidth) / 2;
+  if (smooth) strip.scrollTo({ left, behavior: 'smooth' });
+  else strip.scrollLeft = left;
 }
 
-// Draws family lines over `canvas`. Each link runs from the bottom centre of its origin to the top
-// centre of each target, through a horizontal bar halfway between. Links hold functions so they can
-// be resolved after every row exists and re-resolved on each redraw.
+// Draws family lines over `canvas`. Each link runs from its origin to the top centre of each target,
+// through a horizontal bar halfway between. Lines start at the bottom centre of the origin, or at its
+// vertical centre for marriage links (children hang from the marriage line itself). Links hold
+// functions so they can be resolved after every row exists and re-resolved on each redraw.
 function drawFamilyLines(canvas, svg, links) {
   const cRect = canvas.getBoundingClientRect();
   if (cRect.width === 0 || cRect.height === 0) return;
@@ -597,7 +582,12 @@ function drawFamilyLines(canvas, svg, links) {
     if (!node) return null;
     const r = node.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return null;
-    return { top: r.top - cRect.top, bottom: r.bottom - cRect.top, cx: r.left - cRect.left + r.width / 2 };
+    return {
+      top: r.top - cRect.top,
+      bottom: r.bottom - cRect.top,
+      cx: r.left - cRect.left + r.width / 2,
+      cy: r.top - cRect.top + r.height / 2,
+    };
   };
 
   const addPath = (d) => {
@@ -612,14 +602,16 @@ function drawFamilyLines(canvas, svg, links) {
   };
 
   for (const link of links) {
-    const o = boxOf(link.origin());
+    const originNode = link.origin();
+    const o = boxOf(originNode);
     if (!o) continue;
     const targets = link.targets().map(boxOf).filter(Boolean);
     if (targets.length === 0) continue;
+    const startY = originNode.classList.contains('marriage-link') ? o.cy : o.bottom;
     const minTop = Math.min(...targets.map((t) => t.top));
-    const midY = o.bottom + Math.max(8, (minTop - o.bottom) / 2);
+    const midY = startY + Math.max(8, (minTop - startY) / 2);
     const xs = targets.map((t) => t.cx).concat(o.cx);
-    addPath(`M ${o.cx} ${o.bottom} L ${o.cx} ${midY} M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`);
+    addPath(`M ${o.cx} ${startY} L ${o.cx} ${midY} M ${Math.min(...xs)} ${midY} L ${Math.max(...xs)} ${midY}`);
     for (const t of targets) addPath(`M ${t.cx} ${midY} L ${t.cx} ${t.top}`);
   }
 }
@@ -694,10 +686,10 @@ function renderKeyboardPrompt() {
 let activeConnectorObserver = null;
 // Focus person whose row was last scrolled into view, so re-renders for other reasons keep the scroll.
 let lastCenteredFocusId = null;
-// Which partner of the focused person the couple card shows. Resets when the focus changes.
+// Which partner of the focused person is shown. Resets when the focus changes.
 const spousePage = { personId: null, index: 0 };
 
-// Pager on the focus unit that cycles through the focused person's partners and the children of each.
+// Pager on the focused couple that cycles through the focused person's partners and the children of each.
 function createSpousePager(pageCount) {
   const current = (spousePage.index % pageCount) + 1;
   return el('button', {
@@ -721,14 +713,16 @@ function scrollFocusRowIntoView(row) {
   window.scrollTo(0, Math.max(0, window.scrollY + r.top + r.height / 2 - window.innerHeight / 2));
 }
 
-// Focus tree. Each generation is one row that never wraps. The focus row holds the siblings around a
-// couple card (focused person + spouse). Ancestor rows (direct line only) sit above and descendant rows
-// below, sharing a per-device row budget. Generations far from the focus use name-only cards.
+// Focus tree. Each generation is one row that never wraps. Couples are two separate cards joined by a
+// marriage link, always in the same left/right order. The focus row holds the siblings in age order,
+// with the spouse next to the focused person; the spouse's own parents are named in a caption under
+// their card. Ancestor rows (the focused person's direct line) sit above and descendant rows below,
+// sharing a per-device row budget. Generations far from the focus use name-only cards.
 function renderFocusCanvas(family, viewport) {
   const { rowBudget, nameOnlyFrom } = getTreeLayoutConfig(viewport.layoutClass);
   const focus = family.person;
 
-  // Each union group (spouse, or co-parent-less children) is one page of the couple card.
+  // Each union group (spouse, or co-parent-less children) is one page; the pager moves between them.
   if (spousePage.personId !== focus.id) {
     spousePage.personId = focus.id;
     spousePage.index = 0;
@@ -752,13 +746,13 @@ function renderFocusCanvas(family, viewport) {
   const links = [];
   const strips = [];
   const scheduleDraw = () => requestAnimationFrame(() => drawFamilyLines(canvas, svg, links));
-  const addStrip = (items, center = null, extraClass = '') => {
-    const s = createGenerationStrip(items, scheduleDraw, extraClass);
+  const addStrip = (items, center = null, options = {}) => {
+    const s = createGenerationStrip(items, scheduleDraw, options);
     strips.push({ ...s, center });
     return s.wrap;
   };
 
-  // Element that receives the line from each person's parents.
+  // Card that receives the line from each person's parents.
   const tops = new Map();
 
   if (state.keyboardPrompt) canvas.appendChild(renderKeyboardPrompt());
@@ -778,52 +772,55 @@ function renderFocusCanvas(family, viewport) {
   // Ancestor rows, furthest first. Each unit is the parents of one person in the row below.
   if (ancestorLevels.length > up) addHiddenGenerations(ancestorLevels.length - up, 'up');
   for (let distance = up; distance >= 1; distance--) {
-    const nameOnly = distance >= nameOnlyFrom;
-    const units = ancestorLevels[distance - 1].map((unit) => {
-      const [a, b] = unit.people;
-      let node;
-      if (b && nameOnly) {
-        node = createNameCoupleCard(a, b, findUnion(a.id, b.id));
-        tops.set(a.id, node);
-        tops.set(b.id, node);
-      } else if (b) {
-        const couple = createCoupleCard({ left: a, right: b, union: findUnion(a.id, b.id), compact: distance > 1, eagerPhoto: distance === 1 });
-        node = couple.card;
-        tops.set(a.id, couple.leftHalf);
-        tops.set(b.id, couple.rightHalf);
-      } else if (nameOnly) {
-        node = createNameCard(a);
-        tops.set(a.id, node);
-      } else {
-        node = createPersonNode({ person: a, compact: distance > 1, subtitle: distance === 1 ? parentRoleLabel(a) : '', eagerPhoto: distance === 1 });
-        tops.set(a.id, node);
-      }
-      return { node, childId: unit.childId };
-    });
+    const units = ancestorLevels[distance - 1].map((unit) => ({
+      ...createAncestorUnit(unit.people, {
+        nameOnly: distance >= nameOnlyFrom,
+        // Parents' cards are compact on phones so a couple fits one screen width.
+        compact: distance > 1 || viewport.layoutClass === 'phone',
+        eagerPhoto: distance === 1,
+      }),
+      childId: unit.childId,
+    }));
+    units.forEach((u) => u.cards.forEach((card, id) => tops.set(id, card)));
     addRow(generationLabel(distance, 'up'), addStrip(units.map((u) => u.node)));
     for (const u of units) {
       // Parents connect to the focused person and every sibling; older ancestors to their one child.
       const targets = distance === 1
         ? () => [...family.siblings, focus].map((p) => tops.get(p.id))
         : () => [tops.get(u.childId)];
-      links.push({ origin: () => u.node, targets });
+      links.push({ origin: () => u.origin, targets });
     }
   }
   if (ancestorLevels.length === 0) {
     addRow(null, el('p', { className: 'muted-empty', textContent: UI_STRINGS.unknownParents }));
   }
 
-  // Focus row: older siblings, the focus unit (couple card or single card, with the spouse pager), younger siblings.
+  // Focus row: siblings in age order around the focused couple. The couple keeps its fixed order, so
+  // the spouse can sit on either side of the focused person.
+  const focusCard = createPersonNode({ person: focus, isFocused: true, eagerPhoto: true });
+  tops.set(focus.id, focusCard);
+  const pager = pages.length > 1 ? createSpousePager(pages.length) : null;
   let focusUnit;
+  let childrenOrigin;
+  let hasCaption = false;
   if (page?.spouse) {
-    const couple = createCoupleCard({ left: focus, right: page.spouse, union: page.union, focusLeft: true, eagerPhoto: true });
-    focusUnit = couple.card;
-    tops.set(focus.id, couple.leftHalf);
+    const caption = createInLawCaption(page.spouse);
+    hasCaption = Boolean(caption);
+    const spouseSlot = el('div', { className: 'spouse-slot' }, [
+      createPersonNode({ person: page.spouse, eagerPhoto: true }),
+      caption,
+    ]);
+    const link = createMarriageLink(page.union);
+    const focusOnLeft = orderCouple(focus, page.spouse)[0] === focus;
+    focusUnit = el('div', { className: 'couple-pair is-focus-couple' }, [
+      ...(focusOnLeft ? [focusCard, link, spouseSlot] : [spouseSlot, link, focusCard]),
+      pager,
+    ]);
+    childrenOrigin = link;
   } else {
-    focusUnit = createPersonNode({ person: focus, isFocused: true, eagerPhoto: true });
-    tops.set(focus.id, focusUnit);
+    focusUnit = el('div', { className: 'couple-pair is-focus-couple' }, [focusCard, pager]);
+    childrenOrigin = focusCard;
   }
-  const focusUnitWrap = el('div', { className: 'focus-unit' }, [focusUnit, pages.length > 1 ? createSpousePager(pages.length) : null]);
 
   const generation = sortSiblings([...family.siblings, focus]);
   const focusIndex = generation.indexOf(focus);
@@ -832,22 +829,21 @@ function renderFocusCanvas(family, viewport) {
     tops.set(person.id, node);
     return node;
   };
+  const olderNodes = generation.slice(0, focusIndex).map(siblingNode);
+  const youngerNodes = generation.slice(focusIndex + 1).map(siblingNode);
   const focusRowLabel = family.siblings.length > 0
     ? `${UI_STRINGS.siblings} · ${page?.spouse ? UI_STRINGS.focusAndSpouse : UI_STRINGS.focus}`
     : page?.spouse ? UI_STRINGS.focusAndSpouseTitle : null;
   const focusRow = addRow(
     focusRowLabel,
-    addStrip(
-      [
-        ...generation.slice(0, focusIndex).map(siblingNode),
-        focusUnitWrap,
-        ...generation.slice(focusIndex + 1).map(siblingNode),
-      ],
-      focusUnitWrap
-    )
+    addStrip([...olderNodes, focusUnit, ...youngerNodes], focusUnit, {
+      extraClass: hasCaption ? 'has-caption' : '',
+      countItems: [...olderNodes, ...youngerNodes],
+    })
   );
 
-  // Descendant rows, nearest first. Children hang from the focus unit, later generations from their parent's card.
+  // Descendant rows, nearest first. Children hang from the marriage link (or the focused card when
+  // there is no spouse); later generations from their parent's card.
   const bottoms = new Map();
   for (let distance = 1; distance <= down; distance++) {
     const nameOnly = distance >= nameOnlyFrom;
@@ -859,10 +855,10 @@ function renderFocusCanvas(family, viewport) {
         bottoms.set(kid.id, node);
         return node;
       });
-      links.push({ origin: () => (group.parentId ? bottoms.get(group.parentId) : focusUnit), targets: () => cards });
+      links.push({ origin: () => (group.parentId ? bottoms.get(group.parentId) : childrenOrigin), targets: () => cards });
       return el('div', { className: 'gen-group' }, cards);
     });
-    addRow(generationLabel(distance, 'down'), addStrip(groups, null, 'has-groups'));
+    addRow(generationLabel(distance, 'down'), addStrip(groups, null, { extraClass: 'has-groups' }));
   }
   if (children.length === 0) {
     addRow(null, el('p', { className: 'muted-empty', textContent: UI_STRINGS.noChildren }));
@@ -872,14 +868,14 @@ function renderFocusCanvas(family, viewport) {
   canvas.appendChild(tiers);
 
   const refreshLayout = () => {
-    strips.forEach((s) => s.updateArrows());
+    strips.forEach((s) => s.update());
     scheduleDraw();
   };
   if (activeConnectorObserver) activeConnectorObserver.disconnect();
   activeConnectorObserver = new ResizeObserver(refreshLayout);
   activeConnectorObserver.observe(canvas);
 
-  // Once the canvas is in the document: centre every strip (the focus row on the focus unit), then
+  // Once the canvas is in the document: centre every strip (the focus row on the focused couple), then
   // bring the focus row into view if the focus changed since the last render.
   requestAnimationFrame(() => {
     for (const s of strips) centerStrip(s.strip, s.center);
