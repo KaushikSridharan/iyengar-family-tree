@@ -25,7 +25,7 @@ The site runs directly from plain static files (`index.html`, `styles.css`, `app
 - `lastUpdated` — ISO date (`YYYY-MM-DD`) displayed in the app.
 - `people` — Object keyed by stable lowercase ID (`p01`, `p18`, etc.).
   - Required: `name`
-  - Optional: `fullName`, `altName`, `gender` (`"f" | "m" | "x"`), `born`, `died` (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`), `birthOrder` (1, 2, 3… among siblings; orders them when birth dates are unknown, and should be set on all siblings in a family or none), `birthplace`, `location` (displayed as **Currently staying** for living people, or **Lived in** for deceased people), `parents` (1–2 IDs), `photo`, `notes`.
+  - Optional: `fullName`, `knownAs` (names the person is commonly called, comma-separated; shown in details and searchable), `gender` (`"f" | "m" | "x"`), `born`, `died` (`YYYY`, `YYYY-MM`, or `YYYY-MM-DD`), `birthOrder` (1, 2, 3… among siblings; orders them when birth dates are unknown, and should be set on all siblings in a family or none), `birthplace`, `location` (displayed as **Currently staying** for living people, or **Lived in** for deceased people), `parents` (1–2 IDs), `photo`, `notes`.
 - `unions` — Array of partnerships with `partners: [idA, idB]`, optional `married`, `ended`, `status`, and `order`.
 
 ## Optional Editor Helpers (Python 3)

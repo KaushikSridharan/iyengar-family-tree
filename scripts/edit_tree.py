@@ -592,7 +592,7 @@ EDITOR_HTML = r"""<!doctype html>
       list.textContent = '';
       const q = state.search.trim().toLowerCase();
       for (const [pid, p] of sortedPeopleEntries()) {
-        const hay = `${pid} ${p.name || ''} ${p.fullName || ''} ${p.altName || ''}`.toLowerCase();
+        const hay = `${pid} ${p.name || ''} ${p.fullName || ''} ${p.knownAs || ''}`.toLowerCase();
         if (q && !hay.includes(q)) continue;
 
         const thumbSrc = p.photo ? `/photos/${p.photo.replace(/\.webp$/i, '.thumb.webp')}` : '';
@@ -859,12 +859,12 @@ EDITOR_HTML = r"""<!doctype html>
             }),
           ]),
           el('div', { className: 'field' }, [
-            el('label', { textContent: 'Alternate script name' }),
+            el('label', { textContent: 'Also known as' }),
             el('input', {
               className: 'input',
-              value: p.altName || '',
-              placeholder: 'e.g. माया कुलकर्णी',
-              oninput: (e) => setField('altName', e.target.value),
+              value: p.knownAs || '',
+              placeholder: 'e.g. Guruji',
+              oninput: (e) => setField('knownAs', e.target.value),
             }),
           ]),
           el('div', { className: 'field' }, [
@@ -1198,10 +1198,9 @@ EDITOR_HTML = r"""<!doctype html>
     function renderSettingsTab(main) {
       const t = state.tree;
       const people = Object.entries(t.people || {});
-      const missingParents = people.filter(([, p]) => !p.parents || p.parents.length === 0);
       const missingBorn = people.filter(([, p]) => !p.born);
       const missingLocation = people.filter(([, p]) => !p.died && !p.location && !p.residence);
-      const missingPhoto = people.filter(([, p]) => !p.photo);
+      const missingGender = people.filter(([, p]) => !p.gender);
 
       main.appendChild(el('div', { className: 'card' }, [
         el('div', { className: 'card-header' }, [el('h2', { textContent: 'Tree Settings' })]),
@@ -1269,10 +1268,9 @@ EDITOR_HTML = r"""<!doctype html>
 
       main.appendChild(el('div', { className: 'card' }, [
         el('div', { className: 'card-header' }, [el('h2', { textContent: 'Needs Attention Report' })]),
-        renderJumpList('Missing parents', missingParents),
         renderJumpList('Missing birth date', missingBorn),
         renderJumpList('Living without current location', missingLocation),
-        renderJumpList('Missing photo', missingPhoto),
+        renderJumpList('Gender unspecified', missingGender),
       ]));
     }
 

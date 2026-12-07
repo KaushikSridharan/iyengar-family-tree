@@ -265,21 +265,17 @@ def main():
     print(f"Validation passed: {len(data['people'])} people, {len(data['unions'])} unions.")
 
     if show_report:
-        missing_parents = []
         missing_birth = []
-        missing_photo = []
+        missing_gender = []
         for pid, p in data["people"].items():
             lbl = f"{pid} ({p['name']})"
-            if not p.get("parents"):
-                missing_parents.append(lbl)
             if not p.get("born"):
                 missing_birth.append(lbl)
-            if not p.get("photo"):
-                missing_photo.append(lbl)
+            if not p.get("gender"):
+                missing_gender.append(lbl)
         print("\nNeeds Attention Report:")
-        print(f"  Missing parents ({len(missing_parents)}): {', '.join(missing_parents) or 'None'}")
         print(f"  Missing birth year ({len(missing_birth)}): {', '.join(missing_birth) or 'None'}")
-        print(f"  Missing photo ({len(missing_photo)}): {', '.join(missing_photo) or 'None'}")
+        print(f"  Gender unspecified ({len(missing_gender)}): {', '.join(missing_gender) or 'None'}")
 
 
 if __name__ == "__main__":

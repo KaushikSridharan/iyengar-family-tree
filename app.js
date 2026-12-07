@@ -959,8 +959,8 @@ function renderPersonDetailsContent(family, layoutClass, onClose) {
         person.fullName && person.fullName !== person.name
           ? el('p', { className: 'details-fullname', textContent: person.fullName })
           : null,
-        person.altName
-          ? el('p', { style: { margin: '2px 0 0', fontSize: '15px', color: 'var(--text-secondary)' }, textContent: person.altName })
+        person.knownAs
+          ? el('p', { style: { margin: '2px 0 0', fontSize: '15px', color: 'var(--text-secondary)' }, textContent: `${UI_STRINGS.knownAsPrefix} ${person.knownAs}` })
           : null,
         person.id === whoId
           ? el('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginTop: '4px' } }, [

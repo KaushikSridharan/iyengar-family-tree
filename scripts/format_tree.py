@@ -5,7 +5,7 @@ import os
 PERSON_KEY_ORDER = [
     "name",
     "fullName",
-    "altName",
+    "knownAs",
     "gender",
     "born",
     "died",
