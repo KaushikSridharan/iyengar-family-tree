@@ -127,13 +127,15 @@
       "name": "Pavithra",
       "fullName": "Pavithra Hareeth",
       "gender": "f",
-      "born": "1982-12-17"
+      "born": "1982-12-17",
+      "location": "Pune, Maharashtra"
     },
     "p21": {
       "name": "Ajay",
       "fullName": "Ajay Iyengar",
       "gender": "m",
-      "born": "1982-04-19"
+      "born": "1982-04-19",
+      "location": "Pune, Maharashtra"
     },
     "p22": {
       "name": "Deeksha",
@@ -242,6 +244,7 @@
     "p31": {
       "name": "Rajagopal",
       "fullName": "Raj Iyengar",
+      "gender": "m",
       "died": "1978-08-15",
       "birthOrder": 2,
       "parents": [
@@ -252,6 +255,7 @@
     "p32": {
       "name": "Vedantachar",
       "fullName": "Vedantachar Iyengar",
+      "gender": "m",
       "birthOrder": 3,
       "parents": [
         "p29",
@@ -260,6 +264,7 @@
     },
     "p33": {
       "name": "Seethamma",
+      "gender": "f",
       "birthOrder": 4,
       "parents": [
         "p29",
@@ -269,6 +274,7 @@
     "p34": {
       "name": "Rukamma",
       "fullName": "Rukmini",
+      "gender": "f",
       "birthOrder": 5,
       "parents": [
         "p29",
@@ -277,6 +283,7 @@
     },
     "p35": {
       "name": "Namagiri",
+      "gender": "f",
       "birthOrder": 6,
       "parents": [
         "p29",
@@ -286,6 +293,8 @@
     "p36": {
       "name": "Ramaswamy",
       "fullName": "B. K. Ramaswamy Iyengar",
+      "knownAs": "Chamalu",
+      "gender": "m",
       "birthOrder": 7,
       "parents": [
         "p29",
@@ -295,6 +304,8 @@
     "p37": {
       "name": "Cheluvarajan",
       "fullName": "B. K. Cheluvarajan Iyengar",
+      "knownAs": "Chella",
+      "gender": "m",
       "died": "2006-08-01",
       "birthOrder": 9,
       "parents": [
@@ -304,6 +315,8 @@
     },
     "p38": {
       "name": "Jayalakshmi",
+      "knownAs": "Jayakka",
+      "gender": "f",
       "birthOrder": 10,
       "parents": [
         "p29",
