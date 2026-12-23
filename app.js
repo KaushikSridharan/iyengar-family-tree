@@ -395,18 +395,22 @@ function createPersonNode({
   const metaParts = [];
   if (years) metaParts.push(years);
   if (subtitle) metaParts.push(subtitle);
+  // Tree cards show a photo only when the person has one; details always show an avatar.
+  const hasPhoto = Boolean(getPhotoUrls(person.photo).thumb);
 
   const cardBtn = el(
     'button',
     {
       type: 'button',
-      className: `person-card ${compact ? 'is-compact' : ''} ${isFocused ? 'is-focused' : ''}`,
+      className: `person-card ${compact ? 'is-compact' : ''} ${isFocused ? 'is-focused' : ''} ${hasPhoto ? '' : 'no-photo'}`,
       'aria-current': isFocused ? 'page' : null,
       'aria-label': `${person.name}${years ? `, ${years}` : ''}${subtitle ? `, ${subtitle}` : ''}${isFocused ? ', currently focused' : ''}`,
       onclick: () => (isFocused ? openDetailsForFocused() : navigateFocus(person.id)),
     },
     [
-      createAvatar(person, compact ? 'sm' : isFocused ? 'lg' : 'md', 'thumb', eagerPhoto || isFocused),
+      hasPhoto
+        ? createAvatar(person, compact ? 'sm' : isFocused ? 'lg' : 'md', 'thumb', eagerPhoto || isFocused)
+        : null,
       el('div', { className: 'person-card-text' }, [
         el('div', { className: 'person-name-row' }, [
           el('span', { className: 'person-name', textContent: person.name }),

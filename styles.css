@@ -596,17 +596,11 @@ button {
   font-size: 12px;
 }
 
-/* On phones the focused couple must fit one screen width (about 340px), so both cards shrink. */
+/* On phones, photos in the focused couple shrink so the pair stays close to one screen width. */
 @media (max-width: 599px) {
-  .is-focus-couple .person-card.is-focused {
-    width: 172px;
-  }
   .is-focus-couple .person-card.is-focused .avatar-lg {
     width: 40px;
     height: 40px;
-  }
-  .is-focus-couple .spouse-slot .person-card {
-    width: 140px;
   }
   .is-focus-couple .spouse-slot .avatar-md {
     width: 36px;
@@ -725,7 +719,10 @@ button {
   position: relative;
 }
 
+/* Tree card. It sizes to its content: the photo (only when the person has one) plus the name, which
+   is capped at --name-max. min-width keeps short-name cards from shrinking too far. */
 .person-card {
+  --name-max: 112px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -735,7 +732,8 @@ button {
   border-radius: 14px;
   padding: 8px 11px;
   min-height: 54px;
-  width: 176px;
+  width: auto;
+  min-width: 88px;
   color: var(--text-ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
@@ -750,14 +748,16 @@ button {
 }
 
 .person-card.is-compact {
-  width: 156px;
+  --name-max: 100px;
+  min-width: 80px;
   min-height: 48px;
   padding: 7px 9px;
 }
 
 .person-card.is-focused {
+  --name-max: 150px;
+  min-width: 120px;
   position: relative;
-  width: 228px;
   min-height: 64px;
   padding: 10px 14px;
   border-width: 2px;
@@ -768,19 +768,33 @@ button {
 
 @media (min-width: 600px) {
   .person-card {
-    width: 212px;
+    --name-max: 150px;
+    min-width: 110px;
   }
   .person-card.is-compact {
-    width: 168px;
+    --name-max: 130px;
+    min-width: 96px;
   }
   .person-card.is-focused {
-    width: 236px;
+    --name-max: 190px;
+    min-width: 140px;
   }
 }
 
+/* Without a photo, the name and years sit in the middle of the card. */
+.person-card.no-photo {
+  justify-content: center;
+  text-align: center;
+}
+
+.person-card.no-photo .person-name-row {
+  justify-content: center;
+}
+
 .person-card-text {
+  flex: 0 1 auto;
   min-width: 0;
-  flex: 1;
+  max-width: var(--name-max);
 }
 
 .person-name-row {
@@ -791,6 +805,7 @@ button {
 
 .person-name {
   display: block;
+  min-width: 0;
   font-size: 16px;
   font-weight: 500;
   line-height: 1.25;
@@ -808,6 +823,11 @@ button {
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
+  /* The focused name is never cut off: long names wrap onto a second line instead. */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 600px) {
