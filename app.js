@@ -1513,7 +1513,8 @@ function renderConnectionFinder(fromId, toId, viewport) {
         }
       });
 
-      const summaryP = el('p', { style: { margin: '14px 0 0', paddingTop: '10px', borderTop: '1px solid var(--border-hairline)', fontSize: '14px' } });
+      // The relationship sentence heads the card, above the path details.
+      const summaryP = el('p', { style: { margin: '0 0 8px', fontSize: '15px' } });
       summaryP.append(
         el('strong', { textContent: toPerson.name }),
         ' is ',
@@ -1525,12 +1526,12 @@ function renderConnectionFinder(fromId, toId, viewport) {
 
       body.appendChild(
         el('section', { className: 'connect-path-card', 'aria-label': `${UI_STRINGS.pathLabel} ${pIdx + 1}` }, [
+          summaryP,
           el('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '12px', color: 'var(--text-secondary)' } }, [
             el('span', { textContent: `${UI_STRINGS.pathLabel} ${pIdx + 1} · ${path.usesMarriage ? UI_STRINGS.connectionMarriageMarker : 'blood relative'}` }),
             el('span', { className: 'tabular-nums', textContent: `${path.steps.length} ${path.steps.length === 1 ? 'step' : 'steps'}` }),
           ]),
           el('div', { className: 'connect-chain' }, chainChildren),
-          summaryP,
         ])
       );
     });
