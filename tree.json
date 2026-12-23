@@ -1,7 +1,7 @@
 {
   "title": "Iyengar Family Tree",
   "defaultStartId": "p1",
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-23",
   "people": {
     "p1": {
       "name": "Sundararaj",
@@ -188,6 +188,7 @@
     "p26": {
       "name": "Aatreya",
       "fullName": "Aatreya Iyengar",
+      "gender": "m",
       "born": "2017-05-27",
       "birthplace": "Pune, Maharashtra",
       "location": "Pune, Maharashtra",
@@ -199,6 +200,7 @@
     "p27": {
       "name": "Aprameya",
       "fullName": "Aprameya Hareeth",
+      "gender": "m",
       "born": "2021-01-31",
       "birthplace": "Pune, Maharashtra",
       "location": "Pune, Maharashtra",
@@ -239,7 +241,8 @@
       "parents": [
         "p29",
         "p28"
-      ]
+      ],
+      "notes": "Accountant - AGS office."
     },
     "p31": {
       "name": "Rajagopal",
@@ -250,7 +253,8 @@
       "parents": [
         "p29",
         "p28"
-      ]
+      ],
+      "notes": "School Teacher."
     },
     "p32": {
       "name": "Vedantachar",
@@ -260,7 +264,8 @@
       "parents": [
         "p29",
         "p28"
-      ]
+      ],
+      "notes": "Station Master and football player."
     },
     "p33": {
       "name": "Seethamma",
@@ -323,6 +328,11 @@
         "p28"
       ]
     },
+    "p39": {
+      "name": "Aravindamma",
+      "gender": "f",
+      "notes": "From Krishnagiri."
+    },
     "p4": {
       "name": "Vanita",
       "fullName": "Vanita Sridharan",
@@ -334,6 +344,44 @@
         "p2",
         "p1"
       ]
+    },
+    "p40": {
+      "name": "Seetha",
+      "gender": "f",
+      "notes": "From Gubbi."
+    },
+    "p41": {
+      "name": "Janaki",
+      "gender": "f",
+      "notes": "From Kethandapatti."
+    },
+    "p42": {
+      "name": "Sriram",
+      "gender": "m",
+      "notes": "From Lakshmipuram."
+    },
+    "p43": {
+      "name": "Krishnamacharya",
+      "fullName": "Tirumalai Krishnamacharya",
+      "gender": "m",
+      "born": "1988-11-18",
+      "died": "1989-02-28",
+      "notes": "Yoga Guru. From Chitradurga."
+    },
+    "p44": {
+      "name": "Alamelamma",
+      "gender": "f",
+      "notes": "From Koratur."
+    },
+    "p45": {
+      "name": "Lalitha",
+      "gender": "f",
+      "notes": "From Saligramam."
+    },
+    "p46": {
+      "name": "Shamachar",
+      "gender": "m",
+      "notes": "From Devarayanadurga."
     },
     "p5": {
       "name": "Prashant",
@@ -458,6 +506,54 @@
       "partners": [
         "p29",
         "p28"
+      ]
+    },
+    {
+      "partners": [
+        "p39",
+        "p30"
+      ]
+    },
+    {
+      "partners": [
+        "p40",
+        "p31"
+      ]
+    },
+    {
+      "partners": [
+        "p41",
+        "p32"
+      ]
+    },
+    {
+      "partners": [
+        "p42",
+        "p33"
+      ]
+    },
+    {
+      "partners": [
+        "p43",
+        "p35"
+      ]
+    },
+    {
+      "partners": [
+        "p44",
+        "p36"
+      ]
+    },
+    {
+      "partners": [
+        "p45",
+        "p37"
+      ]
+    },
+    {
+      "partners": [
+        "p46",
+        "p38"
       ]
     }
   ]
