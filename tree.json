@@ -1,7 +1,7 @@
 {
   "title": "Iyengar Family Tree",
   "defaultStartId": "p1",
-  "lastUpdated": "2026-12-23",
+  "lastUpdated": "2026-12-28",
   "people": {
     "p1": {
       "name": "Sundararaj",
@@ -28,6 +28,7 @@
     },
     "p100": {
       "name": "Venugopal",
+      "knownAs": "Venu",
       "gender": "m",
       "birthOrder": 5,
       "parents": [
@@ -127,7 +128,8 @@
       "notes": "From Madanapalli."
     },
     "p114": {
-      "name": "Kumar",
+      "name": "Krishnakumar",
+      "knownAs": "Kumar",
       "gender": "m",
       "birthOrder": 2,
       "parents": [
@@ -143,7 +145,7 @@
     "p116": {
       "name": "Srinath",
       "gender": "m",
-      "birthOrder": 3,
+      "birthOrder": 4,
       "parents": [
         "p45",
         "p37"
@@ -164,6 +166,7 @@
     },
     "p119": {
       "name": "Narasimhan",
+      "knownAs": "Anni",
       "gender": "m",
       "birthOrder": 2,
       "parents": [
@@ -184,7 +187,8 @@
       "gender": "f"
     },
     "p121": {
-      "name": "Rama",
+      "name": "Raman",
+      "knownAs": "Ramu",
       "gender": "m",
       "birthOrder": 3,
       "parents": [
@@ -211,6 +215,7 @@
     },
     "p125": {
       "name": "Ananthkumar",
+      "knownAs": "Ananthi",
       "gender": "m",
       "birthOrder": 5,
       "parents": [
@@ -224,6 +229,7 @@
     },
     "p127": {
       "name": "Seethalakshmi",
+      "knownAs": "Seethu",
       "gender": "f",
       "birthOrder": 6,
       "parents": [
@@ -245,6 +251,43 @@
       "parents": [
         "p4",
         "p9"
+      ]
+    },
+    "p130": {
+      "name": "Gopu",
+      "gender": "m",
+      "birthOrder": 6,
+      "parents": [
+        "p41",
+        "p32"
+      ]
+    },
+    "p131": {
+      "name": "Srinivas",
+      "knownAs": "Sheenu",
+      "gender": "m",
+      "birthOrder": 2,
+      "parents": [
+        "p33",
+        "p42"
+      ]
+    },
+    "p132": {
+      "name": "Shanta",
+      "gender": "f",
+      "birthOrder": 3,
+      "parents": [
+        "p33",
+        "p42"
+      ]
+    },
+    "p133": {
+      "name": "Murali",
+      "gender": "m",
+      "birthOrder": 3,
+      "parents": [
+        "p45",
+        "p37"
       ]
     },
     "p14": {
@@ -552,6 +595,7 @@
     },
     "p42": {
       "name": "Sriram",
+      "fullName": "Sriram Iyengar",
       "gender": "m",
       "notes": "From Lakshmipuram."
     },
@@ -577,7 +621,7 @@
       "notes": "From Saligramam."
     },
     "p46": {
-      "name": "Shamachar",
+      "name": "Shamanna",
       "gender": "m",
       "notes": "From Devarayanadurga."
     },
@@ -650,7 +694,7 @@
     },
     "p55": {
       "name": "Santhanam",
-      "knownAs": "Babanna",
+      "knownAs": "Babu",
       "gender": "m",
       "birthOrder": 5,
       "parents": [
@@ -704,6 +748,7 @@
     },
     "p61": {
       "name": "Sheshadri",
+      "fullName": "B. R. Seshadri",
       "gender": "m",
       "birthOrder": 2,
       "parents": [
@@ -712,9 +757,9 @@
       ]
     },
     "p62": {
-      "name": "Almelu",
+      "name": "Alamelu",
       "gender": "f",
-      "birthOrder": 3,
+      "birthOrder": 2,
       "parents": [
         "p35",
         "p43"
@@ -747,7 +792,8 @@
       "gender": "m"
     },
     "p67": {
-      "name": "Amruthavalli",
+      "name": "Rajalakshmi",
+      "knownAs": "Aju",
       "gender": "f",
       "birthOrder": 5,
       "parents": [
@@ -839,7 +885,7 @@
       "name": "Prema",
       "knownAs": "Kutti",
       "gender": "f",
-      "birthOrder": 2,
+      "birthOrder": 4,
       "parents": [
         "p33",
         "p42"
@@ -852,7 +898,7 @@
     "p79": {
       "name": "Gopal",
       "gender": "m",
-      "birthOrder": 3,
+      "birthOrder": 5,
       "parents": [
         "p33",
         "p42"
@@ -877,7 +923,7 @@
     "p81": {
       "name": "Kanaka",
       "gender": "f",
-      "birthOrder": 4,
+      "birthOrder": 6,
       "parents": [
         "p33",
         "p42"
@@ -900,24 +946,11 @@
       "name": "Shrinivasachar",
       "gender": "m"
     },
-    "p85": {
-      "name": "Sudha",
-      "gender": "f",
-      "birthOrder": 2,
-      "parents": [
-        "p35",
-        "p43"
-      ]
-    },
-    "p86": {
-      "name": "Ravikumar",
-      "gender": "m",
-      "notes": "From Chennai."
-    },
     "p87": {
       "name": "Srinivas Thathachar",
+      "knownAs": "Mysore Anna",
       "gender": "m",
-      "birthOrder": 4,
+      "birthOrder": 3,
       "parents": [
         "p35",
         "p43"
@@ -926,7 +959,7 @@
     "p88": {
       "name": "Deshikachar",
       "gender": "m",
-      "birthOrder": 5,
+      "birthOrder": 4,
       "parents": [
         "p35",
         "p43"
@@ -948,16 +981,16 @@
     "p90": {
       "name": "Sribhashyam",
       "gender": "m",
-      "birthOrder": 6,
+      "birthOrder": 5,
       "parents": [
         "p35",
         "p43"
       ]
     },
     "p91": {
-      "name": "Shubha",
+      "name": "Srishubha",
       "gender": "f",
-      "birthOrder": 7,
+      "birthOrder": 6,
       "parents": [
         "p35",
         "p43"
@@ -1013,7 +1046,7 @@
       ]
     },
     "p99": {
-      "name": "Vijayaragavan",
+      "name": "Vijayaraghavan",
       "gender": "m"
     }
   },
@@ -1233,12 +1266,6 @@
       "partners": [
         "p84",
         "p83"
-      ]
-    },
-    {
-      "partners": [
-        "p86",
-        "p85"
       ]
     },
     {
